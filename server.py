@@ -72,7 +72,6 @@ def login():
     if success:
         return jsonify({
             'message': 'Login successful',
-            'second_step_required': False
         }), 200
     else:
         return jsonify({'message': 'Invalid credentials'}), 401
