@@ -4,6 +4,8 @@ import itertools
 from collections import defaultdict
 import os
 import time
+
+
 # 1. --- Configuration ---
 SERVER_URL = "http://127.0.0.1:5000"
 LOGIN_ENDPOINT = f"{SERVER_URL}/login"
@@ -12,12 +14,15 @@ PASSWORD_SPRAY_FILE = "top_1000_password"
 
 # Spraying constraints
 MIN_PASSWORD_LENGTH = 2
-MAX_TOTAL_ATTEMPTS = 50000
 
 # Brute Force constraints
 BRUTE_FORCE_CHARSET = "abcdefghijklmnopqrstuvwxyz0123456789"
 BRUTE_FORCE_MIN_LENGTH = 6
 BRUTE_FORCE_MAX_LENGTH = 8
+
+# Global Constraints
+MAX_TOTAL_ATTEMPTS = 5000
+
 
 # --- Global State ---
 TEST_USERS = {}
@@ -76,6 +81,10 @@ def run_targeted_brute_force():
 
             bf_attempts_count += 1
 
+
+            time.sleep(0.001)
+            if bf_attempts_count >= MAX_TOTAL_ATTEMPTS:
+                break
 
 
             success, status_code, latency = attempt_login(target_username, candidate_password)
