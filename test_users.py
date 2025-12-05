@@ -7,8 +7,6 @@ SERVER_URL = "http://127.0.0.1:5000"
 REGISTER_ENDPOINT = f"{SERVER_URL}/register"
 DATASET_FILE = "users_dataset.json"
 
-# Define your 30 test users here (10 weak, 10 medium, 10 strong)
-# Note: For the zero-security phase, these are stored as plain text on the server!
 TEST_USERS = [
     # Weak Passwords (e.g., common words, short strings)
     {"username": "user_weak_01", "password": "password", "category": "weak"},
@@ -49,9 +47,6 @@ TEST_USERS = [
 
 
 def provision_users():
-    """
-    Registers all test users with the Flask server via the API.
-    """
     print(f"--- Provisioning {len(TEST_USERS)} Test Users ---")
 
     successful_users = []
@@ -79,8 +74,6 @@ def provision_users():
             print("Please ensure 'server.py' is running before executing this script.")
             return
 
-    # Save the successful user data (usernames/passwords/categories) to a JSON file
-    # This is necessary for the Attacker script to know which credentials to try.
     with open(DATASET_FILE, 'w') as f:
         json.dump(successful_users, f, indent=4)
 

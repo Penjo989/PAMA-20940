@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, g
 
 # --- Configuration ---
 app = Flask(__name__)
@@ -8,12 +8,19 @@ DATABASE = 'users.db'
 # --- Database Setup ---
 
 def get_db():
-    conn = sqlite3.connect(DATABASE)
-    conn.row_factory = sqlite3.Row
-    return conn
+    if 'db' not in g:
+        g.db = sqlite3.connect(DATABASE, detect_types=sqlite3.PARSE_DECLTYPES)
+    g.db.row_factory = sqlite3.Row
+    return g.db
+
+def close_db(e=None):
+    db = g.pop('db', None)
+
+    if db is not None:
+        db.close()
 
 def init_db():
-        db = sqlite3.connect(DATABASE)
+        db = get_db()
         db.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY,
@@ -31,6 +38,13 @@ def get_user(username):
 
 
 # --- REST API Endpoints ---
+
+@app.teardown_appcontext
+def close_connection(e=None):
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
+
 
 @app.route('/register', methods=['POST'])
 def register():
@@ -86,5 +100,6 @@ def login_totp():
 # --- Run the App ---
 if __name__ == '__main__':
     print(f"Server starting. Using DB: {DATABASE}")
-    init_db()
+    with app.app_context():
+        init_db()
     app.run(debug=True, port=5000)
