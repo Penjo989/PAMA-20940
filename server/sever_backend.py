@@ -3,9 +3,12 @@ from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
 
+from server.mitigations.mitigation_runner import MitigationRunner
+
+
 class ServerBackend:
     def __init__(self, mitigations=MITIGATIONS, hash_type=PLAIN):
-        self.mitigations = mitigations
+        self.mitigation_runner = MitigationRunner(mitigations)
         self.db_manager = DBManager
         self.server_logger = None
         self.hashing_manager = HashingManager(hash_type)
@@ -31,6 +34,12 @@ class ServerBackend:
     def login_attempt(self, username, password):
         # get correct password
         correct_password = self.db_manager.get_password(username)
+
+        # run mitigations
+        self.mitigation_runner.run()
+        if self.mitigation_runner.result == False:
+            # if mitigations declared login invalid return responses
+            return self.mitigation_runner.responses[0] # patchy TODO (EA)
 
         # hash input password
         hashed_password = self.hashing_manager.get_hash(password)
