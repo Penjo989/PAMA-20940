@@ -74,4 +74,4 @@ class Attacker:
 
 if __name__ == "__main__":
     attacker = Attacker()
-    attacker.spray_attack(r"C:\Users\eyala\Desktop\PAMA\PAMA-20940\data_files\users", r"C:\Users\eyala\Desktop\PAMA\PAMA-20940\data_files\top_100_password")
+    attacker.spray_attack(r"..\data_files\users", r"..\data_files\top_100_password")
