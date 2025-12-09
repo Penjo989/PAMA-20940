@@ -4,6 +4,8 @@ from config import *
 from loguru import logger
 from login import Login
 from tqdm import tqdm
+import os
+
 
 
 class Attacker:
@@ -73,5 +75,11 @@ class Attacker:
         return passwords
 
 if __name__ == "__main__":
+
+    PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    users_file_path = os.path.join(PROJECT_ROOT, "data_files", "users")
+    passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_100_password")
+
     attacker = Attacker()
-    attacker.spray_attack(r"C:\Users\eyala\Desktop\PAMA\PAMA-20940\data_files\users", r"C:\Users\eyala\Desktop\PAMA\PAMA-20940\data_files\top_100_password")
+    attacker.spray_attack(users_file_path, passwords_file_path)

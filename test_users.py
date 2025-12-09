@@ -21,7 +21,7 @@ TEST_USERS = [
     {"username": "user_weak_10", "password": "user123", "category": "weak"},
 
     # Medium Passwords (e.g., 8-12 chars, mixed case, no symbols)
-    {"username": "user_medium_01", "password": "MySecretWord", "category": "medium"},
+    {"username": "user_medium_01", "password": "411644648", "category": "medium"},
     {"username": "user_medium_02", "password": "BlueCar99", "category": "medium"},
     {"username": "user_medium_03", "password": "Chicago2024", "category": "medium"},
     {"username": "user_medium_04", "password": "MountainView", "category": "medium"},
