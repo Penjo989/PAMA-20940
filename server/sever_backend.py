@@ -1,10 +1,9 @@
-from config import MITIGATIONS, PLAIN
+from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT
 from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
 
 from server.mitigations.mitigation_runner import MitigationRunner
-
 
 class ServerBackend:
     def __init__(self, mitigations=MITIGATIONS, hash_type=PLAIN):

@@ -5,7 +5,7 @@ import os
 # --- Configuration ---
 SERVER_URL = "http://127.0.0.1:5000"
 REGISTER_ENDPOINT = f"{SERVER_URL}/register"
-DATASET_FILE = "users_dataset.json"
+DATASET_FILE = "users.json"
 
 TEST_USERS = [
     # Weak Passwords (e.g., common words, short strings)

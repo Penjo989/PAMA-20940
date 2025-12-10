@@ -7,7 +7,6 @@ from tqdm import tqdm
 import os
 
 
-
 class Attacker:
     DEFAULT_MAX_ATTEMPTS = 50000
     TIMEOUT = 2  # in hours TODO (EA) implement

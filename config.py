@@ -10,7 +10,7 @@ MITIGATIONS = []
 
 ### hashing
 PLAIN = "plain"
-SHA256 = "sha256"
+SHA256 = "sha256_salt"
 ARGON2ID = "argon2id"
 BYCRYPT = "bycrypt"
 
