@@ -1,3 +1,5 @@
+from pathlib import Path
+
 ### mitigations
 CAPTCHA = "CAPTCHA"
 TOTP = "TOTP"
@@ -19,3 +21,18 @@ BYCRYPT = "bycrypt"
 SERVER_URL = "http://127.0.0.1:5000"
 LOGIN_ENDPOINT = f"{SERVER_URL}/login"
 DATABASE = 'users.db'
+
+
+### paths
+ATTEMPTS_LOG = 'attempts.log'
+SUMMARY_PATH = 'summary.log'
+RESULTS_PATH = Path('results')
+
+### attacker consts
+BRUTE_FORCE = "BRUTE_FORCE"
+PASSWORD_SPRAY = "PASSWORD_SPRAY"
+ATTACK_TYPE = BRUTE_FORCE # select attack type
+
+
+
+

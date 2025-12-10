@@ -1,16 +1,28 @@
-from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT
+from datetime import datetime
+
+from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE
 from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
 
 from server.mitigations.mitigation_runner import MitigationRunner
+from server.server_logger.server_logger import ServerLogger
+
 
 class ServerBackend:
     def __init__(self, mitigations=MITIGATIONS, hash_type=PLAIN):
-        self.mitigation_runner = MitigationRunner(mitigations)
+        self.results_folder = self.create_results_folder(mitigations, hash_type)
+        self.mitigation_names = mitigations
+        self.mitigation_runner = MitigationRunner(self.mitigation_names)
         self.db_manager = DBManager
-        self.server_logger = None
+        self.server_logger = ServerLogger(self.results_folder)
         self.hashing_manager = HashingManager(hash_type)
+
+    def create_results_folder(self, mitigations, hash_type):
+        path = RESULTS_PATH / f"{ATTACK_TYPE}_{hash_type}_{"_".join(mitigations)}"
+        path.mkdir(parents=True, exist_ok=True)
+
+        return path
 
     def register_user(self, username, password):
         # check if password and name are not None
@@ -38,13 +50,23 @@ class ServerBackend:
         self.mitigation_runner.run()
         if self.mitigation_runner.result == False:
             # if mitigations declared login invalid return responses
-            return self.mitigation_runner.responses[0] # patchy TODO (EA)
+            return self.mitigation_runner.responses[0]  # patchy TODO (EA)
 
         # hash input password
-        hashed_password = self.hashing_manager.get_hash(password)
+        hashed_password, hash_latency = self.hashing_manager.get_hash(password)
+
+        # get login attempt result
+        result = correct_password == hashed_password
+
+        # get current time
+        time = datetime.now()
+
+        # log attempt
+        self.server_logger.log_attempt(time, result, "temp", self.hashing_manager.hash_type, hash_latency, username,
+                                       MITIGATIONS)
 
         # check if hashed password == correct password
-        if correct_password == hashed_password:
+        if result:
             return jsonify({
                 'message': 'Login successful',
             }), 200

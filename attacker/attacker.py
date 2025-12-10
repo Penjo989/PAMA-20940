@@ -19,6 +19,15 @@ class Attacker:
         self.timeout = timeout
         self.login_endpoint = login_endpoint
 
+    def attack(self, users_file, passwords_file, attack_type):
+        if attack_type == BRUTE_FORCE:
+            return self.bf_attack(users_file, passwords_file)
+
+        elif attack_type == PASSWORD_SPRAY:
+            return self.spray_password(users_file, passwords_file)
+
+        raise NotImplementedError()
+
     def bf_user(self, username, password_list):
         result = False
         for password in password_list[:self.max_attempts]:
@@ -81,4 +90,4 @@ if __name__ == "__main__":
     passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_100_password")
 
     attacker = Attacker()
-    attacker.spray_attack(users_file_path, passwords_file_path)
+    attacker.attack(users_file_path, passwords_file_path, ATTACK_TYPE)

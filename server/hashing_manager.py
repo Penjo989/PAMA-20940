@@ -1,3 +1,5 @@
+import time
+
 from loguru import logger
 from config import *
 from hashlib import sha256
@@ -16,7 +18,11 @@ class HashingManager:
             raise NotImplementedError("Hash type not supported")
 
     def get_hash(self, input_str):
-        return self.hash_dict[self.hash_type](input_str)
+        start_time = time.time()
+        hash = self.hash_dict[self.hash_type](input_str)
+
+        hash_latency = time.time() - start_time
+        return hash, hash_latency
 
     def plain_text(self, input_str):
         return input_str
