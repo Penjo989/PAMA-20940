@@ -1,6 +1,9 @@
 from datetime import datetime
 
-from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE
+import requests
+from loguru import logger
+
+from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE, HASH_TYPE
 from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
@@ -10,7 +13,7 @@ from server.server_logger.server_logger import ServerLogger
 
 
 class ServerBackend:
-    def __init__(self, mitigations=MITIGATIONS, hash_type=PLAIN):
+    def __init__(self, mitigations=MITIGATIONS, hash_type=HASH_TYPE):
         self.results_folder = self.create_results_folder(mitigations, hash_type)
         self.mitigation_names = mitigations
         self.mitigation_runner = MitigationRunner(self.mitigation_names)
@@ -19,7 +22,7 @@ class ServerBackend:
         self.hashing_manager = HashingManager(hash_type)
 
     def create_results_folder(self, mitigations, hash_type):
-        path = RESULTS_PATH / f"{ATTACK_TYPE}_{hash_type}_{"_".join(mitigations)}"
+        path = RESULTS_PATH / f"{ATTACK_TYPE}_{hash_type}_{'_'.join(mitigations)}"
         path.mkdir(parents=True, exist_ok=True)
 
         return path
@@ -34,7 +37,7 @@ class ServerBackend:
             return jsonify({'message': 'User already exists'}), 409
 
         # get hashed password
-        hashed_password = self.hashing_manager.get_hash(password)
+        hashed_password, _ = self.hashing_manager.get_hash(password)
 
         # try adding user
         if self.db_manager.add_user(username, hashed_password):
@@ -72,3 +75,11 @@ class ServerBackend:
             }), 200
         else:
             return jsonify({'message': 'Invalid credentials'}), 401
+
+    def save_results(self):
+        self.server_logger.summarize_attempts()
+        logger.info("Saving Results Server...")
+
+        return jsonify({
+            'message': 'Results Saved',
+        }), 200

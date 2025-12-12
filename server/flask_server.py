@@ -1,3 +1,5 @@
+import os
+import signal
 import sqlite3
 from flask import Flask, request, jsonify, g
 from loguru import logger
@@ -43,6 +45,9 @@ def login_totp():
     data = request.get_json()
     return jsonify({'message': 'Second step not configured or challenge failed'}), 401
 
+@app.route('/save_results', methods=['POST'])
+def stop():
+    return server_backend.save_results()
 
 # --- Run the App ---
 if __name__ == '__main__':

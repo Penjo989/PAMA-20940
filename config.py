@@ -7,8 +7,6 @@ PEPPER = "pepper"
 LOCKOUT = "lockout"
 RATE_LIMITTING = "rate limiting"
 
-# define which mitigations are run on the server here
-MITIGATIONS = []
 
 ### hashing
 PLAIN = "plain"
@@ -16,10 +14,10 @@ SHA256 = "sha256_salt"
 ARGON2ID = "argon2id"
 BYCRYPT = "bycrypt"
 
-
 ### server consts
 SERVER_URL = "http://127.0.0.1:5000"
 LOGIN_ENDPOINT = f"{SERVER_URL}/login"
+SAVE_RESULTS_ENDPOINT = f"{SERVER_URL}/save_results"
 DATABASE = 'users.db'
 
 
@@ -31,8 +29,15 @@ RESULTS_PATH = Path('results')
 ### attacker consts
 BRUTE_FORCE = "BRUTE_FORCE"
 PASSWORD_SPRAY = "PASSWORD_SPRAY"
-ATTACK_TYPE = BRUTE_FORCE # select attack type
 
+### user categories
+WEAK = "weak"
+MEDIUM = "medium"
+STRONG = "strong"
 
+USER_CATEGORIES = [WEAK, MEDIUM, STRONG]
 
-
+### run config
+MITIGATIONS = []
+HASH_TYPE = PLAIN
+ATTACK_TYPE = BRUTE_FORCE

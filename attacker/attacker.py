@@ -1,5 +1,7 @@
 import time
 
+import requests
+
 from config import *
 from loguru import logger
 from login import Login
@@ -82,6 +84,8 @@ class Attacker:
         logger.info(f"Read {len(passwords)} passwords from {passwords_file}")
         return passwords
 
+    def send_save_results_command(self):
+        requests.post(SAVE_RESULTS_ENDPOINT, timeout=10)
 if __name__ == "__main__":
 
     PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -89,5 +93,11 @@ if __name__ == "__main__":
     users_file_path = os.path.join(PROJECT_ROOT, "data_files", "users")
     passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_100_password")
 
+    # create attacker module
     attacker = Attacker()
+
+    # run attack
     attacker.attack(users_file_path, passwords_file_path, ATTACK_TYPE)
+
+    # send stop command so server can review results
+    attacker.send_save_results_command()

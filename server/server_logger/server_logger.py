@@ -19,3 +19,69 @@ class ServerLogger:
         log_file_path = self.results_folder / ATTEMPTS_LOG
         with open(log_file_path, 'a') as f:
             f.write(str(attempt))
+
+    def summarize_attempts(self):
+        summary_log_path = self.results_folder / SUMMARY_PATH
+
+        with open(summary_log_path, "w") as f:
+            results = {"total_attemps": self.attempt_count, "attempts_per_second": self.attempts_per_second,
+                       "time_to_first_success": self.time_to_first_success,
+                       "success_rate_by_category": self.success_rate_by_category,
+                       "average_latency_ms": self.average_hash_latency}
+            f.write(','.join([result_name + ":" + str(result) for result_name, result in results.items()]))
+
+    @property
+    def attempt_count(self):
+        return len(self.attempts)
+
+    @property
+    def attempts_per_second(self):
+        first_attempt = None
+        last_attempt = None
+
+        for attempt in self.attempts:
+            if first_attempt is None or first_attempt.time > attempt.time:
+                first_attempt = attempt
+
+            if last_attempt is None or last_attempt.time < attempt.time:
+                last_attempt = attempt
+
+        return (last_attempt.time - first_attempt.time).total_seconds()
+
+    @property
+    def time_to_first_success(self):
+        first_attempt = None
+        first_success = None
+
+        for attempt in self.attempts:
+            if first_attempt is None or first_attempt.time > attempt.time:
+                first_attempt = attempt
+
+            if attempt.success and (first_success is None or first_success.time > attempt.time):
+                first_success = attempt
+
+        if first_success is None:
+            return None
+
+        return (first_success.time - first_attempt.time).total_seconds()
+
+    @property
+    def success_rate_by_category(self):
+        return ','.join([f'{category}:{self.category_success_rate(category)}' for category in USER_CATEGORIES])
+
+    @property
+    def average_hash_latency(self):
+        hash_latency_sum = 0
+        for attempt in self.attempts:
+            hash_latency_sum += attempt.hash_latency
+
+        return hash_latency_sum / self.attempt_count
+
+    def category_success_rate(self, category):
+        success_counter = 0
+
+        for attempt in self.attempts:
+            if attempt.success and category in attempt.user_name:
+                success_counter += 1
+
+        return success_counter / 10

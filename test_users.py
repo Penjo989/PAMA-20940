@@ -74,16 +74,10 @@ def provision_users():
             print("Please ensure 'server.py' is running before executing this script.")
             return
 
-    with open(DATASET_FILE, 'w') as f:
-        json.dump(successful_users, f, indent=4)
 
     print(f"\n--- Provisioning Complete ---")
     print(f"Successfully registered/verified {len(successful_users)} users.")
-    print(f"Dataset saved to '{DATASET_FILE}'.")
 
 
 if __name__ == "__main__":
-    if not os.path.exists(DATASET_FILE):
-        print(f"Warning: {DATASET_FILE} does not exist. It will be created now.")
-
     provision_users()
