@@ -80,8 +80,15 @@ class ServerLogger:
     def category_success_rate(self, category):
         success_counter = 0
 
+        category_users = []
         for attempt in self.attempts:
-            if attempt.success and category in attempt.user_name:
-                success_counter += 1
+            if category in attempt.user_name:
+                if attempt.success:
+                    success_counter += 1
+                if attempt.user_name not in category_users:
+                    category_users.append(attempt.user_name)
 
-        return success_counter / 10
+        if len(category_users) == 0:
+            return 0
+
+        return success_counter / len(category_users)
