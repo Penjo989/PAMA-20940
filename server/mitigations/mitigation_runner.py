@@ -35,4 +35,7 @@ class MitigationRunner(Mitigation):
                 self.result = False
 
             self.responses += mitigation.responses
-            # self.password = mitigation.password # used for pepper mitigation TODO (EA) implement pepper
+
+            #If mitigation password is not empty, then it is pepper secret code.
+            if mitigation.password:
+                self.password = mitigation.password

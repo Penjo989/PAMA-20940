@@ -19,7 +19,7 @@ SERVER_URL = "http://127.0.0.1:5000"
 LOGIN_ENDPOINT = f"{SERVER_URL}/login"
 SAVE_RESULTS_ENDPOINT = f"{SERVER_URL}/save_results"
 DATABASE = 'users.db'
-
+PEPPER_SECRET_CODE = "ProjectDoneByEyalAndDaniel"
 
 ### paths
 ATTEMPTS_LOG = 'attempts.log'
