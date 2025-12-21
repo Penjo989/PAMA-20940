@@ -16,6 +16,8 @@ class MitigationRunner(Mitigation):
 
     def build_mitigations(self, mitigations):
         mitigations_objects = []
+        self.captcha_mitigation = None
+
         for mitigation in mitigations:
             # check if mitigation is declared
             if mitigation not in self.mitigation_dict:
@@ -23,14 +25,19 @@ class MitigationRunner(Mitigation):
 
             mitigation_object = self.mitigation_dict[mitigation]()
             mitigations_objects.append(mitigation_object)
+
+            if mitigation == CAPTCHA:
+                self.captcha_mitigation = mitigation_object
+
         return mitigations_objects
 
-    def run(self):
+    def run(self, username):
         super().reset()
 
         # run all mitigations and save result
         for mitigation in self.mitigations:
-            mitigation.run()
+            mitigation.run(username)
+
             if mitigation.result == False:
                 self.result = False
 
@@ -39,3 +46,4 @@ class MitigationRunner(Mitigation):
             #If mitigation password is not empty, then it is pepper secret code.
             if mitigation.password:
                 self.password = mitigation.password
+

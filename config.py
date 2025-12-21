@@ -20,7 +20,8 @@ LOGIN_ENDPOINT = f"{SERVER_URL}/login"
 SAVE_RESULTS_ENDPOINT = f"{SERVER_URL}/save_results"
 DATABASE = 'users.db'
 PEPPER_SECRET_CODE = "ProjectDoneByEyalAndDaniel"
-
+MAX_LOGIN_ATTEMPTS = 10 #Max attempts before CAPTCHA is needed
+GROUP_SEED = "411644648"
 ### paths
 ATTEMPTS_LOG = 'attempts.log'
 SUMMARY_PATH = 'summary.log'
@@ -38,6 +39,6 @@ STRONG = "strong"
 USER_CATEGORIES = [WEAK, MEDIUM, STRONG]
 
 ### run config
-MITIGATIONS = []
+MITIGATIONS = [CAPTCHA]
 HASH_TYPE = PLAIN
 ATTACK_TYPE = BRUTE_FORCE

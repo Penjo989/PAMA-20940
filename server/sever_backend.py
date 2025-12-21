@@ -3,7 +3,7 @@ from datetime import datetime
 import requests
 from loguru import logger
 
-from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE, HASH_TYPE, PEPPER_SECRET_CODE, PEPPER
+from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE, HASH_TYPE, PEPPER_SECRET_CODE, PEPPER, MAX_LOGIN_ATTEMPTS, CAPTCHA
 from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
@@ -52,7 +52,7 @@ class ServerBackend:
         correct_password = self.db_manager.get_password(username)
 
         # run mitigations
-        self.mitigation_runner.run()
+        self.mitigation_runner.run(username)
         if self.mitigation_runner.result == False:
             # if mitigations declared login invalid return responses
             return self.mitigation_runner.responses[0]  # patchy TODO (EA)
@@ -71,10 +71,12 @@ class ServerBackend:
 
         # check if hashed password == correct password
         if result:
+            self.db_manager.reset_failed_attempts(username)
             return jsonify({
                 'message': 'Login successful',
             }), 200
         else:
+            self.db_manager.increment_failed_attempts(username)
             return jsonify({'message': 'Invalid credentials'}), 401
 
     def save_results(self):

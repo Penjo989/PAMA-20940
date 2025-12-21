@@ -11,7 +11,8 @@ class DBManager:
         db.execute('''
                    CREATE TABLE IF NOT EXISTS users (
                     username TEXT PRIMARY KEY,
-                    password TEXT NOT NULL);
+                    password TEXT NOT NULL,
+                    failed_attempts INTEGER DEFAULT 0);
                    ''')
         db.commit()
 
@@ -60,3 +61,31 @@ class DBManager:
         db = cls.get_db()
         user = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
         return user
+
+#Section for CAPTCHA
+    @classmethod
+    def increment_failed_attempts(cls, username):
+        db = cls.get_db()
+        db.execute(
+            "UPDATE users SET failed_attempts = failed_attempts + 1 WHERE username = ?",
+            (username,)
+        )
+        db.commit()
+
+    @classmethod
+    def reset_failed_attempts(cls, username):
+        db = cls.get_db()
+        db.execute(
+            "UPDATE users SET failed_attempts = 0 WHERE username = ?",
+            (username,)
+        )
+        db.commit()
+
+    @classmethod
+    def get_failed_attempts(cls, username):
+        user = cls.get_user(username)
+        if not user:
+            logger.error('User not found')
+            return 0
+
+        return user['failed_attempts']

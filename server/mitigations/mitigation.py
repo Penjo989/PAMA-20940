@@ -4,7 +4,7 @@ class Mitigation:
         self.responses = []
         self.password = None
 
-    def run(self):
+    def run(self, username=None):
         self.reset()
 
     def reset(self):

@@ -6,7 +6,7 @@ from loguru import logger
 
 from server.db_manager import DBManager
 from server.sever_backend import ServerBackend
-from db_manager import DBManager
+from config import GROUP_SEED, CAPTCHA, MITIGATIONS, MAX_LOGIN_ATTEMPTS
 
 # --- Configuration ---
 app = Flask(__name__)
@@ -36,9 +36,37 @@ def login():
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
+    captcha_token = data.get('captcha_token')
+    failed_attempts = DBManager.get_failed_attempts(username)
+    is_captcha = server_backend.mitigation_runner.captcha_mitigation
+
+    if failed_attempts >= MAX_LOGIN_ATTEMPTS:
+        if is_captcha and is_captcha.validate_token(username, captcha_token) :
+            DBManager.reset_failed_attempts(username) # If captcha valid, reset failed attempts
+        else:
+            return jsonify({'message': 'CAPTCHA_REQUIRED'}), 401
 
     return server_backend.login_attempt(username, password)
 
+
+@app.route('/admin/get_captcha_token', methods=['POST'])
+def get_captcha_token():
+    data = request.get_json()
+    group_seed = data.get('group_seed')
+    username = data.get('username')
+
+    if group_seed != GROUP_SEED:  # 411644648 group seed
+        return jsonify({'message': 'Invalid GROUP_SEED'}), 403
+
+    if CAPTCHA not in server_backend.mitigation_names:
+        return jsonify({'message': 'CAPTCHA mitigation is not active'}), 401
+
+    if not username:
+        return jsonify({'message': 'Missing username'}), 401
+
+    #Generate captcha token
+    token = server_backend.mitigation_runner.captcha_mitigation.generate_token(username)
+    return jsonify({'captcha_token': token}), 200
 
 @app.route('/login_totp', methods=['POST'])
 def login_totp():
