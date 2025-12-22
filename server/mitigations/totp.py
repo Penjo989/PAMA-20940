@@ -2,5 +2,5 @@ from server.mitigations.mitigation import Mitigation
 
 
 class Totp(Mitigation):
-    def run(self):
+    def run(self, username):
         super().reset()
