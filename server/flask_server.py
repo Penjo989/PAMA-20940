@@ -3,7 +3,6 @@ import signal
 import sqlite3
 from flask import Flask, request, jsonify, g
 from loguru import logger
-
 from server.db_manager import DBManager
 from server.sever_backend import ServerBackend
 from config import GROUP_SEED, CAPTCHA, MITIGATIONS, MAX_LOGIN_ATTEMPTS
@@ -36,18 +35,31 @@ def login():
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
-    captcha_token = data.get('captcha_token')
-    failed_attempts = DBManager.get_failed_attempts(username)
-    is_captcha = server_backend.mitigation_runner.captcha_mitigation
-
-    if failed_attempts >= MAX_LOGIN_ATTEMPTS:
-        if is_captcha and is_captcha.validate_token(username, captcha_token) :
-            DBManager.reset_failed_attempts(username) # If captcha valid, reset failed attempts
-        else:
-            return jsonify({'message': 'CAPTCHA_REQUIRED'}), 401
 
     return server_backend.login_attempt(username, password)
 
+
+@app.route('/login_captcha', methods=['POST'])
+def login_captcha():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+    captcha_token = data.get('captcha_token')
+    is_captcha = server_backend.mitigation_runner.captcha_mitigation
+
+    if captcha_token:
+        if is_captcha and is_captcha.validate_token(username, captcha_token):
+            DBManager.reset_failed_attempts(username)
+
+    response, status_code = server_backend.login_attempt(username, password)
+    message = response.get_json().get('message', '')
+
+    if status_code == 200:
+        DBManager.reset_failed_attempts(username)
+    elif message == "Invalid credentials":
+        DBManager.increment_failed_attempts(username)
+
+    return response, status_code
 
 @app.route('/admin/get_captcha_token', methods=['POST'])
 def get_captcha_token():
@@ -71,7 +83,16 @@ def get_captcha_token():
 @app.route('/login_totp', methods=['POST'])
 def login_totp():
     data = request.get_json()
-    return jsonify({'message': 'Second step not configured or challenge failed'}), 401
+    username = data.get('username')
+    password = data.get('password')
+    totp_code = data.get('totp_code')
+    totp_mgr = server_backend.mitigation_runner.totp_mitigation
+
+    if totp_code and totp_mgr.verify_code(totp_code):
+        logger.debug(f"Generated TOTP: {totp_code}")
+        return server_backend.login_attempt(username, password)
+
+    return jsonify({'message': 'TOTP_REQUIRED'}), 401
 
 @app.route('/save_results', methods=['POST'])
 def stop():

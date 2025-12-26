@@ -1,7 +1,7 @@
 import requests as requests
 from loguru import logger
 from config import *
-
+import pyotp
 
 class Login:
     @classmethod
@@ -12,7 +12,6 @@ class Login:
             login_result = cls.captcha_login(username, password, login_endpoint)
         else:
             login_result = cls.login(username, password, login_endpoint)
-
         if login_result:
             logger.info(f"Successfully connected to {username} with password {password}!")
         return login_result
@@ -32,31 +31,38 @@ class Login:
             return False
 
     @staticmethod
-    def totp_login(user_name, password, login_endpoint):
-        raise NotImplementedError()
+    def totp_login(username, password, login_endpoint):
+        payload = {"username": username, "password": password}
+        admin_endpoint = login_endpoint.replace("/login", "/login_totp")
+
+        totp = pyotp.TOTP(TOTP_SECRET_CODE)
+        payload['totp_code'] = totp.now()
+
+        try:
+            response = requests.post(admin_endpoint, json=payload, timeout=10)
+        except requests.exceptions.RequestException as e:
+            logger.error(e)
+            return False
+        return response.status_code == 200
 
 
     @staticmethod
     def captcha_login(username, password, login_endpoint):
-        payload = {"username": username, "password": password}
+        payload = {"username": username, "password": password, "group_seed": GROUP_SEED}
+        captcha_endpoint = login_endpoint.replace("/login", "/login_captcha")
         admin_endpoint = login_endpoint.replace("/login", "/admin/get_captcha_token")
 
         try:
-            response = requests.post(login_endpoint, json=payload, timeout=10)
+            response = requests.post(captcha_endpoint, json=payload, timeout=10)
 
             if 'CAPTCHA_REQUIRED' in response.text:
                 logger.info(f"Requesting CAPTCHA token for user {username}.")
-
-                token_payload = {"group_seed": GROUP_SEED, "username": username}
-                token_response = requests.post(admin_endpoint, json=token_payload, timeout=10)
+                token_response = requests.post(admin_endpoint, json=payload, timeout=10)
 
                 if token_response.status_code == 200:
-                    captcha_token = token_response.json().get('captcha_token')
+                    payload['captcha_token'] = token_response.json().get('captcha_token')
                     logger.info(f"Received CAPTCHA token for {username}.")
-
-                    payload['captcha_token'] = captcha_token
-                    final_response = requests.post(login_endpoint, json=payload, timeout=10)
-
+                    final_response = requests.post(captcha_endpoint, json=payload, timeout=10)
                     return final_response.status_code == 200
                 else:
                     logger.error(f"Failed to get CAPTCHA token for {username}. Status: {token_response.status_code}")

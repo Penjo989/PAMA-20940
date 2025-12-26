@@ -17,6 +17,7 @@ class MitigationRunner(Mitigation):
     def build_mitigations(self, mitigations):
         mitigations_objects = []
         self.captcha_mitigation = None
+        self.totp_mitigation = None
 
         for mitigation in mitigations:
             # check if mitigation is declared
@@ -29,9 +30,12 @@ class MitigationRunner(Mitigation):
             if mitigation == CAPTCHA:
                 self.captcha_mitigation = mitigation_object
 
+            if mitigation == TOTP:
+                self.totp_mitigation = mitigation_object
+
         return mitigations_objects
 
-    def run(self, username):
+    def run(self, username=None):
         super().reset()
 
         # run all mitigations and save result

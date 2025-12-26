@@ -54,29 +54,23 @@ class ServerBackend:
         # run mitigations
         self.mitigation_runner.run(username)
         if self.mitigation_runner.result == False:
-            # if mitigations declared login invalid return responses
-            return self.mitigation_runner.responses[0]  # patchy TODO (EA)
+            return self.mitigation_runner.responses[0], 401  # patchy TODO (EA)
         # hash input password with pepper
         hashed_password, hash_latency = self.hashing_manager.get_hash(password, self.mitigation_runner.password)
-
         # get login attempt result
         result = correct_password == hashed_password
-
         # get current time
         time = datetime.now()
-
         # log attempt
         self.server_logger.log_attempt(time, result, "temp", self.hashing_manager.hash_type, hash_latency, username,
                                        MITIGATIONS)
 
         # check if hashed password == correct password
         if result:
-            self.db_manager.reset_failed_attempts(username)
             return jsonify({
                 'message': 'Login successful',
             }), 200
         else:
-            self.db_manager.increment_failed_attempts(username)
             return jsonify({'message': 'Invalid credentials'}), 401
 
     def save_results(self):
