@@ -18,6 +18,9 @@ class MitigationRunner(Mitigation):
 
     def build_mitigations(self, mitigations):
         mitigations_objects = []
+        self.captcha_mitigation = None
+        self.totp_mitigation = None
+
         for mitigation in mitigations:
             # check if mitigation is declared
             if mitigation not in self.mitigation_dict:
@@ -25,6 +28,13 @@ class MitigationRunner(Mitigation):
 
             mitigation_object = self.mitigation_dict[mitigation]()
             mitigations_objects.append(mitigation_object)
+
+            if mitigation == CAPTCHA:
+                self.captcha_mitigation = mitigation_object
+
+            if mitigation == TOTP:
+                self.totp_mitigation = mitigation_object
+
         return mitigations_objects
 
     def run(self, username):
@@ -33,9 +43,14 @@ class MitigationRunner(Mitigation):
         # run all mitigations and save result
         for mitigation in self.mitigations:
             mitigation.run(username)
+
             if mitigation.result == False:
                 logger.info(f"mitigation {mitigation} has caught a violation")
                 self.result = False
 
             self.responses += mitigation.responses
-            # self.password = mitigation.password # used for pepper mitigation TODO (EA) implement pepper
+
+            #If mitigation password is not empty, then it is pepper secret code.
+            if mitigation.password:
+                self.password = mitigation.password
+

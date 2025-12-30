@@ -19,7 +19,10 @@ SERVER_URL = "http://127.0.0.1:5000"
 LOGIN_ENDPOINT = f"{SERVER_URL}/login"
 SAVE_RESULTS_ENDPOINT = f"{SERVER_URL}/save_results"
 DATABASE = 'users.db'
-
+PEPPER_SECRET_CODE = "ProjectDoneByEyalAndDaniel"
+MAX_LOGIN_ATTEMPTS = 10 #Max attempts before CAPTCHA is needed
+GROUP_SEED = "411644648"
+TOTP_SECRET_CODE = "EyalAndDanielTop"
 
 ### paths
 ATTEMPTS_LOG = 'attempts.log'

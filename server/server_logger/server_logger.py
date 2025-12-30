@@ -1,7 +1,6 @@
 from config import *
 from server.server_logger.attempt_log import AttemptLog
 
-
 class ServerLogger:
     def __init__(self, results_folder):
         self.results_folder = results_folder
