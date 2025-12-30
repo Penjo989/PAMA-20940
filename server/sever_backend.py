@@ -50,8 +50,9 @@ class ServerBackend:
         correct_password = self.db_manager.get_password(username)
 
         # run mitigations
-        self.mitigation_runner.run()
+        self.mitigation_runner.run(username)
         if self.mitigation_runner.result == False:
+            logger.warning("Login denied due to mitigation violation.")
             # if mitigations declared login invalid return responses
             return self.mitigation_runner.responses[0]  # patchy TODO (EA)
 

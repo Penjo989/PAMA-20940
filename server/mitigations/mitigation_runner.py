@@ -1,3 +1,5 @@
+from loguru import logger
+
 from config import *
 from server.mitigations.captcha import Captcha
 from server.mitigations.lockout import Lockout
@@ -25,13 +27,14 @@ class MitigationRunner(Mitigation):
             mitigations_objects.append(mitigation_object)
         return mitigations_objects
 
-    def run(self):
+    def run(self, username):
         super().reset()
 
         # run all mitigations and save result
         for mitigation in self.mitigations:
-            mitigation.run()
+            mitigation.run(username)
             if mitigation.result == False:
+                logger.info(f"mitigation {mitigation} has caught a violation")
                 self.result = False
 
             self.responses += mitigation.responses
