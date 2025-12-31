@@ -6,7 +6,11 @@ from argon2 import PasswordHasher
 import bcrypt
 import os
 
+
 class HashingManager:
+    """
+    Class responsible for hashing passwords
+    """
     def __init__(self, hash_type):
         self.hash_dict = {PLAIN: self.plain_text, SHA256: self.sha256_salt, ARGON2ID: self.argon2id,
                           BYCRYPT: self.bycrypt}
@@ -16,19 +20,27 @@ class HashingManager:
             logger.critical(f"Hash type {self.hash_type} is not supported.")
             raise NotImplementedError("Hash type not supported")
 
-#If pepper has value, hash with it
     def get_hash(self, input_str, pepper=None, salt_to_use=None):
         start_time = time.time()
+
+        # If pepper has value, hash with it
         hash = self.hash_dict[self.hash_type](input_str, pepper, salt_to_use)
         hash_latency = time.time() - start_time
         return hash, hash_latency
 
-    def plain_text(self, input_str, pepper = None, salt_to_use=None):
+    def plain_text(self, input_str, pepper=None, salt_to_use=None):
         if pepper:
             input_str += pepper
         return input_str
 
     def sha256_salt(self, input_str, pepper=None, salt_to_use=None):
+        """
+        hash inputs_str using sha256_salt
+        :param input_str:
+        :param pepper:
+        :param salt_to_use:
+        :return: hashed input
+        """
         if pepper:
             input_str += pepper
         salt = salt_to_use if salt_to_use else os.urandom(16).hex()
@@ -37,6 +49,13 @@ class HashingManager:
         return f"sha256${salt}${hashed_string}"
 
     def argon2id(self, input_str, pepper=None, salt_to_use=None):
+        """
+        hash inputs_str using argon2id
+        :param input_str:
+        :param pepper:
+        :param salt_to_use:
+        :return: hashed input
+        """
         if pepper:
             input_str += pepper
         ph = PasswordHasher(1, 65536, 1)
@@ -50,6 +69,13 @@ class HashingManager:
         return ph.hash(input_str)
 
     def bycrypt(self, input_str, pepper=None, salt_to_use=None):
+        """
+        hash inputs_str using bcrypt
+        :param input_str:
+        :param pepper:
+        :param salt_to_use:
+        :return: hashed input
+        """
         if pepper:
             input_str += pepper
         bytes_input = input_str.encode("utf-8")

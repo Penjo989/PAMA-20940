@@ -2,6 +2,9 @@ from config import *
 from server.server_logger.attempt_log import AttemptLog
 
 class ServerLogger:
+    """
+    Class in charge of logging all attempts and summarising them
+    """
     def __init__(self, results_folder):
         self.results_folder = results_folder
         self.attempts = []
@@ -12,6 +15,16 @@ class ServerLogger:
         return 411644648
 
     def log_attempt(self, time, success, category, hash_type, hash_latency, user_name, mitigations):
+        """
+        log login attempt by creating AttemptLog object
+        :param time:
+        :param success:
+        :param category:
+        :param hash_type:
+        :param hash_latency:
+        :param user_name:
+        :param mitigations:
+        """
         attempt = AttemptLog(time, success, category, hash_type, hash_latency, self.group_seed, user_name, mitigations)
         self.attempts.append(attempt)
 
@@ -20,6 +33,9 @@ class ServerLogger:
             f.write(str(attempt))
 
     def summarize_attempts(self):
+        """
+        writes summary of attempts
+        """
         summary_log_path = self.results_folder / SUMMARY_PATH
 
         with open(summary_log_path, "w") as f:

@@ -11,6 +11,11 @@ import os
 
 
 class Attacker:
+    """
+    Simulates an attacker trying to crack as much passwords.
+    The class offers 2 attack types - password spraying and brute-forcing
+    The class supports 3 types of logins - normal, totp and captcha
+    """
     DEFAULT_MAX_ATTEMPTS = 50000
     TIMEOUT = 7200  # 2 hours in seconds 
     SLEEP_BETWEEN_ATTEMPTS = 0.0009  # needed so server doesn't disconnect from too high amount of requests
@@ -25,6 +30,12 @@ class Attacker:
         self.start_time = datetime.now()
 
     def attack(self, users_file, passwords_file, attack_type):
+        """
+        Commence an attack using the users from 'users_file' and the password dictionary 'passwords_file'
+        :param users_file: file with list of users to crack
+        :param passwords_file: passowrd dictionary to use
+        :param attack_type: BRUTE_FORCE or PASSWORD_SPRAY
+        """
         if attack_type == BRUTE_FORCE:
             return self.bf_attack(users_file, passwords_file)
 
@@ -34,6 +45,12 @@ class Attacker:
         raise NotImplementedError()
 
     def bf_user(self, username, password_list):
+        """
+        Initiates a bf attack against given username
+        :param username: username to attack
+        :param password_list: password dict to use
+        :return: result of attack
+        """
         result = False
         for password in password_list:
             self.check_limits()
@@ -48,6 +65,12 @@ class Attacker:
         return result
 
     def spray_password(self, password, user_list):
+        """
+        Initiates a password spray attack against given username
+        :param username: username to attack
+        :param password_list: password dict to use
+        :return: result of attack
+        """
         result = False
         for username in user_list:
             self.check_limits()
@@ -62,6 +85,12 @@ class Attacker:
         return result
 
     def bf_attack(self, users_file, passwords_file):
+        """
+        Initiates a bf attack against given usernames
+        :param username: username to attack
+        :param password_list: password dict to use
+        :return: result of attack
+        """
         users = self.read_users(users_file)
         passwords = self.read_passwords(passwords_file)
 
@@ -70,6 +99,12 @@ class Attacker:
             self.bf_user(user, passwords)
 
     def spray_attack(self, users_file, passwords_file):
+        """
+        Initiates a password spraying attack against given usernames
+        :param username: username to attack
+        :param password_list: password dict to use
+        :return: result of attack
+        """
         users = self.read_users(users_file)
         passwords = self.read_passwords(passwords_file)
 

@@ -6,6 +6,7 @@ import pyotp
 class Login:
     @classmethod
     def attempt_login(cls, username, password, login_endpoint, mitigations):
+        # pick correct login type
         if TOTP in mitigations:
             login_result = cls.totp_login(username, password, login_endpoint)
         elif CAPTCHA in mitigations:

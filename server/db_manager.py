@@ -5,6 +5,9 @@ from flask import g, jsonify
 from loguru import logger
 
 class DBManager:
+    """
+    Class that handles db workings of the flask server
+    """
     @classmethod
     def init_db(cls):
         db = cls.get_db()

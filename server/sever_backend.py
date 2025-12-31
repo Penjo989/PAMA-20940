@@ -13,6 +13,9 @@ from server.server_logger.server_logger import ServerLogger
 
 
 class ServerBackend:
+    """
+    Class responsible for all backend operations of flask server
+    """
     def __init__(self, mitigations=MITIGATIONS, hash_type=HASH_TYPE):
         self.results_folder = self.create_results_folder(mitigations, hash_type)
         self.mitigation_names = mitigations
@@ -48,26 +51,33 @@ class ServerBackend:
         return jsonify({'message': 'Registration failed'}), 500
 
     def login_attempt(self, username, password):
+        # get correct password from db
         correct_password = self.db_manager.get_password(username)
         if not correct_password:
             return jsonify({'message': 'Invalid credentials'}), 401
 
+        # get salt
         extracted_salt = None
         if self.hashing_manager.hash_type == SHA256:
             extracted_salt = correct_password.split("$")[1]
         elif self.hashing_manager.hash_type in [BYCRYPT, ARGON2ID]:
             extracted_salt = correct_password
 
+        # run mitigations
         self.mitigation_runner.run(username)
+
+        # if mitigations caught violation
         if self.mitigation_runner.result == False:
             return jsonify(self.mitigation_runner.responses[0]), 401
+
+        # get hash of input password
         hashed_password, hash_latency = self.hashing_manager.get_hash(password, self.mitigation_runner.password, extracted_salt)
         result = (correct_password == hashed_password)
         time = datetime.now()
 
         self.server_logger.log_attempt(time, result, "temp", self.hashing_manager.hash_type, hash_latency, username,
                                        MITIGATIONS)
-
+        # return result
         if result:
             return jsonify({'message': 'Login successful'}), 200
         else:

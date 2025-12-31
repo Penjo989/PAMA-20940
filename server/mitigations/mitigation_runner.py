@@ -10,6 +10,9 @@ from server.mitigations.totp import Totp
 
 
 class MitigationRunner(Mitigation):
+    """
+    Class for running mitigations which is itself a mitigation
+    """
     def __init__(self, mitigations):
         super(MitigationRunner, self).__init__()
         self.mitigation_dict = {LOCKOUT: Lockout, CAPTCHA: Captcha, PEPPER: Pepper, RATE_LIMITTING: RateLimiting,
@@ -17,6 +20,11 @@ class MitigationRunner(Mitigation):
         self.mitigations = self.build_mitigations(mitigations)
 
     def build_mitigations(self, mitigations):
+        """
+        initialize mitigations objects
+        :param mitigations: names of mitigations
+        :return: mitigation objects
+        """
         mitigations_objects = []
         self.captcha_mitigation = None
         self.totp_mitigation = None
@@ -26,6 +34,7 @@ class MitigationRunner(Mitigation):
             if mitigation not in self.mitigation_dict:
                 raise ValueError("Unknown mitigation %s" % mitigation)
 
+            # create mitigation object and add it to list
             mitigation_object = self.mitigation_dict[mitigation]()
             mitigations_objects.append(mitigation_object)
 
@@ -50,7 +59,7 @@ class MitigationRunner(Mitigation):
 
             self.responses += mitigation.responses
 
-            #If mitigation password is not empty, then it is pepper secret code.
+            # if mitigation password is not empty, then it is pepper secret code.
             if mitigation.password:
                 self.password = mitigation.password
 
