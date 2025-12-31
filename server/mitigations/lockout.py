@@ -31,7 +31,7 @@ class Lockout(Mitigation):
         # if got too much requests - raise violation
         if len(self.user_login_attempts[username]) >= self.MAX_REQUESTS:
             self.result = False
-            self.responses.append((jsonify({'message': 'Lock-Out Violation'}), 403))
+            self.responses.append({'message': 'Lock-Out Violation'})
         else:
             self.result = True
 

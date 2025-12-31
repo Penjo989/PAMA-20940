@@ -27,7 +27,7 @@ class RateLimiting(Mitigation):
         # if got too much requests - raise violation
         if len(self.login_attempts) >= self.MAX_REQUESTS:
             self.result = False
-            self.responses.append((jsonify({'message': 'Rate-Limiting Violation'}), 402))
+            self.responses.append({'message': 'Rate-Limiting Violation'})
         else:
             self.result = True
 

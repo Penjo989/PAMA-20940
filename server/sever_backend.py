@@ -39,7 +39,7 @@ class ServerBackend:
             return jsonify({'message': 'User already exists'}), 409
 
         # get hashed password with pepper
-        hashed_password, _ = self.hashing_manager.get_hash(password, self.pepper_secret_code)
+        hashed_password, _ = self.hashing_manager.get_hash(password, self.pepper_secret_code, None)
 
         # try adding user
         if self.db_manager.add_user(username, hashed_password):
@@ -48,31 +48,28 @@ class ServerBackend:
         return jsonify({'message': 'Registration failed'}), 500
 
     def login_attempt(self, username, password):
-        # get correct password
         correct_password = self.db_manager.get_password(username)
+        if not correct_password:
+            return jsonify({'message': 'Invalid credentials'}), 401
 
-        # run mitigations
+        extracted_salt = None
+        if self.hashing_manager.hash_type == SHA256:
+            extracted_salt = correct_password.split("$")[1]
+        elif self.hashing_manager.hash_type in [BYCRYPT, ARGON2ID]:
+            extracted_salt = correct_password
+
         self.mitigation_runner.run(username)
         if self.mitigation_runner.result == False:
-            logger.warning("Login denied due to mitigation violation.")
-            # if mitigations declared login invalid return responses
-            return self.mitigation_runner.responses[0]  # patchy TODO (EA)
-
-        # hash input password with pepper
-        hashed_password, hash_latency = self.hashing_manager.get_hash(password, self.mitigation_runner.password)
-        # get login attempt result
-        result = correct_password == hashed_password
-        # get current time
+            return jsonify(self.mitigation_runner.responses[0]), 401
+        hashed_password, hash_latency = self.hashing_manager.get_hash(password, self.mitigation_runner.password, extracted_salt)
+        result = (correct_password == hashed_password)
         time = datetime.now()
-        # log attempt
+
         self.server_logger.log_attempt(time, result, "temp", self.hashing_manager.hash_type, hash_latency, username,
                                        MITIGATIONS)
 
-        # check if hashed password == correct password
         if result:
-            return jsonify({
-                'message': 'Login successful',
-            }), 200
+            return jsonify({'message': 'Login successful'}), 200
         else:
             return jsonify({'message': 'Invalid credentials'}), 401
 
