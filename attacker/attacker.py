@@ -40,7 +40,7 @@ class Attacker:
             return self.bf_attack(users_file, passwords_file)
 
         elif attack_type == PASSWORD_SPRAY:
-            return self.spray_password(users_file, passwords_file)
+            return self.spray_attack(users_file, passwords_file)
 
         raise NotImplementedError()
 
@@ -108,7 +108,7 @@ class Attacker:
         users = self.read_users(users_file)
         passwords = self.read_passwords(passwords_file)
 
-        logger.info(f"Attempting to Brute-Force {len(users)} users with {len(passwords)} passwords")
+        logger.info(f"Attempting to Spray {len(passwords)} Passwords with {len(users)} users")
         for password in tqdm(passwords):
             self.spray_password(password, users)
 
