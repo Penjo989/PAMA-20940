@@ -1,0 +1,7 @@
+total_attempts: 999
+attempts_per_second: 478.252
+time_to_first_success: None
+success_rate_by_category_percent: weak:0.0,medium:0.0,strong:0.0
+average_latency_ms: 0.000
+average_cpu_usage_percent: 0.140
+average_ram_usage_percent: 65.348

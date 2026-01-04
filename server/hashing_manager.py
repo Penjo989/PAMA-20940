@@ -21,11 +21,11 @@ class HashingManager:
             raise NotImplementedError("Hash type not supported")
 
     def get_hash(self, input_str, pepper=None, salt_to_use=None):
-        start_time = time.time()
+        start_time = time.perf_counter()
 
         # If pepper has value, hash with it
         hash = self.hash_dict[self.hash_type](input_str, pepper, salt_to_use)
-        hash_latency = time.time() - start_time
+        hash_latency = time.perf_counter() - start_time
         return hash, hash_latency
 
     def plain_text(self, input_str, pepper=None, salt_to_use=None):

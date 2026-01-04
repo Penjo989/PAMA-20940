@@ -1,0 +1,8 @@
+total_attempts: 42920
+attempts_per_second: 5.961
+time_to_first_success: 0.352
+success_rate_by_category_percent: weak:90.0,medium:0.0,strong:0
+average_latency_ms: 165.045
+average_cpu_usage_percent: 8.082
+average_ram_usage_percent: 63.453
+ 37%|███▋      | 11/30 [1:36:09<4:25:09, 837.33s/it]2026-01-02 18:37:37.794 | CRITICAL | __main__:check_limits:137 - Passed time limit

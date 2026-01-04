@@ -7,7 +7,6 @@ PEPPER = "pepper"
 LOCKOUT = "lockout"
 RATE_LIMITTING = "rate limiting"
 
-
 ### hashing
 PLAIN = "plain"
 SHA256 = "sha256_salt"
@@ -29,6 +28,7 @@ ATTEMPTS_LOG = 'attempts.log'
 SUMMARY_PATH = 'summary.log'
 RESULTS_PATH = Path('results')
 
+
 ### attacker consts
 BRUTE_FORCE = "BRUTE_FORCE"
 PASSWORD_SPRAY = "PASSWORD_SPRAY"
@@ -41,6 +41,6 @@ STRONG = "strong"
 USER_CATEGORIES = [WEAK, MEDIUM, STRONG]
 
 ### run config
-MITIGATIONS = [TOTP]
-HASH_TYPE = BYCRYPT
-ATTACK_TYPE = BRUTE_FORCE
+MITIGATIONS = []
+HASH_TYPE = PLAIN
+ATTACK_TYPE = PASSWORD_SPRAY

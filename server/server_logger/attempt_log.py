@@ -11,6 +11,8 @@ class AttemptLog(object):
     group_seed: int
     user_name: str
     mitigations: list
+    cpu_usage: float     # New field for CPU percentage
+    memory_usage: float  # New field for RAM percentage
 
     def __str__(self):
         return (f""
@@ -20,4 +22,6 @@ class AttemptLog(object):
                 f"hash_type={self.hash_type},"
                 f"mitigations={self.mitigations},"
                 f"result={self.success},"
-                f"latency={self.hash_latency}\n")
+                f"latency={self.hash_latency},"
+                f"cpu_usage={self.cpu_usage}%,"    
+                f"memory_usage={self.memory_usage}%\n")

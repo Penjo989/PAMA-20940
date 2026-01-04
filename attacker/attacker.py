@@ -1,8 +1,6 @@
 import time
 from datetime import datetime
-
 import requests
-
 from config import *
 from loguru import logger
 from login import Login
@@ -133,17 +131,23 @@ class Attacker:
         self.attempts += 1
         if self.attempts >= self.max_attempts:
             logger.critical("Too many attempts. Giving up.")
+            self.send_save_results_command()  # Ensure server saves results before exiting
             exit(1)
         if (datetime.now() - self.start_time).total_seconds() > self.timeout:
             logger.critical("Passed time limit")
+            self.send_save_results_command()  # Ensure server saves results before exiting
             exit(2)
 
 if __name__ == "__main__":
 
     PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
     users_file_path = os.path.join(PROJECT_ROOT, "data_files", "users")
     passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_100_password")
+
+    if ATTACK_TYPE == BRUTE_FORCE:
+        passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_10k_password")
+    else:
+        passwords_file_path = os.path.join(PROJECT_ROOT, "data_files", "top_100_password")
 
     # create attacker module
     attacker = Attacker()

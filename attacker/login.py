@@ -3,6 +3,8 @@ from loguru import logger
 from config import *
 import pyotp
 
+session = requests.Session()
+
 class Login:
     @classmethod
     def attempt_login(cls, username, password, login_endpoint, mitigations):
@@ -21,7 +23,7 @@ class Login:
     def login(username, password, login_endpoint):
         payload = {"username": username, "password": password}
         try:
-            response = requests.post(login_endpoint, json=payload, timeout=10)
+            response = session.post(login_endpoint, json=payload, timeout=10)
             return response.status_code == 200
         except requests.exceptions.ConnectionError as e:
             logger.critical(e)
@@ -40,7 +42,7 @@ class Login:
         payload['totp_code'] = totp.now()
 
         try:
-            response = requests.post(admin_endpoint, json=payload, timeout=10)
+            response = session.post(admin_endpoint, json=payload, timeout=10)
         except requests.exceptions.RequestException as e:
             logger.error(e)
             return False
@@ -54,7 +56,7 @@ class Login:
         admin_endpoint = login_endpoint.replace("/login", "/admin/get_captcha_token")
 
         try:
-            response = requests.post(captcha_endpoint, json=payload, timeout=10)
+            response = session.post(captcha_endpoint, json=payload, timeout=10)
 
             if 'CAPTCHA_REQUIRED' in response.text:
                 logger.info(f"Requesting CAPTCHA token for user {username}.")
@@ -63,7 +65,7 @@ class Login:
                 if token_response.status_code == 200:
                     payload['captcha_token'] = token_response.json().get('captcha_token')
                     logger.info(f"Received CAPTCHA token for {username}.")
-                    final_response = requests.post(captcha_endpoint, json=payload, timeout=10)
+                    final_response = session.post(captcha_endpoint, json=payload, timeout=10)
                     return final_response.status_code == 200
                 else:
                     logger.error(f"Failed to get CAPTCHA token for {username}. Status: {token_response.status_code}")

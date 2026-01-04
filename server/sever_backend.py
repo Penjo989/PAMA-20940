@@ -1,13 +1,10 @@
 from datetime import datetime
-
 import requests
 from loguru import logger
-
 from config import MITIGATIONS, PLAIN, SHA256, ARGON2ID, BYCRYPT, RESULTS_PATH, ATTACK_TYPE, HASH_TYPE, PEPPER_SECRET_CODE, PEPPER, MAX_LOGIN_ATTEMPTS, CAPTCHA
 from server.db_manager import DBManager
 from hashing_manager import HashingManager
 from flask import jsonify
-
 from server.mitigations.mitigation_runner import MitigationRunner
 from server.server_logger.server_logger import ServerLogger
 
