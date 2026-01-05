@@ -4,9 +4,9 @@ Password Authentication Methods Analysis By Eyal And Daniel
 Group_seed = 411644648
 # Project Structure
 The project has 3 parts - 
-- [The Server](#the server)
-- [The Attacker](#the attacker)
-- [The Database Builder](#the database builder)
+- [The Server](#the-server)
+- [The Attacker](#the-attacker)
+- [The Database Builder](#the-database-builder)
 
 ## The Server
 A simple flask server that can implement several mitigations at once.
